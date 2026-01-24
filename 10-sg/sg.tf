@@ -204,3 +204,33 @@ resource "aws_security_group_rule" "mysql_backend" {
   source_security_group_id = module.backend_sg.sg_id
   security_group_id        = module.mysql_sg.sg_id
 }
+
+#app-alb allowing traffic from frontend
+resource "aws_security_group_rule" "app-alb_frontend" {
+  type                     = "ingress"
+  from_port                = 80
+  to_port                  = 80
+  protocol                 = "tcp"
+  source_security_group_id = module.frontend_sg.sg_id
+  security_group_id        = module.app_alb_sg.sg_id
+}
+
+#frontend allowing traffic from web-alb
+resource "aws_security_group_rule" "frontend_web_alb" {
+  type                     = "ingress"
+  from_port                = 80
+  to_port                  = 80
+  protocol                 = "tcp"
+  source_security_group_id = module.web_alb_sg.sg_id
+  security_group_id        = module.frontend_sg.sg_id
+}
+
+#frontend allowing traffic from public
+resource "aws_security_group_rule" "frontend_public" {
+  type                     = "ingress"
+  from_port                = 22
+  to_port                  = 22
+  protocol                 = "tcp"
+  cidr_blocks              = ["0.0.0.0/0"]
+  security_group_id        = module.frontend_sg.sg_id
+}
